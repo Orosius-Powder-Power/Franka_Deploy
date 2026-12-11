@@ -1,0 +1,39 @@
+# Credentials and per-workstation settings
+.config/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.token
+model-api-key
+credentials*.json
+secrets.*
+*.local.yaml
+*.local.json
+
+# Raw camera samples, API exchanges and bundled copies
+/Awomo/Awomo_API/*.zip
+/Awomo/Awomo_API/*-sample/sample/
+/Awomo/Awomo_API/*-sample/results/
+payload.json
+api-result.json
+captures/
+recordings/
+logs/
+*.log
+
+# Local development artifacts
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+node_modules/
+.idea/
+.vscode/
+.DS_Store
