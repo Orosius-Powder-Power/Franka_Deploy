@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc" width="1200" height="650" viewBox="0 0 1200 650">
+<title id="title">FR3 工作台的两个时间预算</title><desc id="desc">25 个完整历史轮次的服务端处理约占 3.27%。16 个静态预览从最新帧到校验结束全部超过 20 步的标称窗口，2 个超过整段时间。</desc>
+<rect width="1200" height="650" rx="18" fill="#f6f8fa"/>
+<g font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<text x="42" y="49" fill="#152f46" font-size="27" font-weight="700" text-anchor="start">01   现有工作台的整轮时间花在哪里？</text>
+<text x="1155" y="47" fill="#476174" font-size="17" font-weight="500" text-anchor="end">真机历史  /  mono  /  完整 25 轮</text>
+<text x="42" y="88" fill="#476174" font-size="18" font-weight="400" text-anchor="start">按轮取均值，每轮 40 行。首轮从建会话后起算，后续从上轮派发日志起算。</text>
+<text x="42" y="144" fill="#152f46" font-size="20" font-weight="600" text-anchor="start">实际整轮</text>
+<rect x="221" y="116" width="29.096626762500005" height="40" fill="#007b75"/>
+<rect x="250.0966267625" y="116" width="861.7288694875" height="40" fill="#225e9a"/>
+<text x="268.0966267625" y="143" fill="#ffffff" font-size="18" font-weight="500" text-anchor="start">其余 15.405 s   ·   含网络、取帧、规划、运动和验收</text>
+<text x="1094" y="144" fill="#ffffff" font-size="19" font-weight="700" text-anchor="end">15.925 s</text>
+<text x="42" y="197" fill="#152f46" font-size="19" font-weight="600" text-anchor="start">30 Hz 标称段长</text>
+<rect x="221" y="176" width="74.58333333333333" height="28" fill="#83a1b7"/>
+<text x="309.5833333333333" y="198" fill="#476174" font-size="18" font-weight="600" text-anchor="start">1.333 s</text>
+<rect x="42" y="233" width="15" height="15" fill="#007b75"/>
+<text x="69" y="247" fill="#007b75" font-size="18" font-weight="600" text-anchor="start">服务端处理 0.520 s，占 3.27%。仅去掉这部分，仍有约 15.41 s。</text>
+<line x1="42" x2="1155" y1="276" y2="276" stroke="#ccd8df" stroke-dasharray="0" stroke-width="1"/>
+<text x="42" y="321" fill="#152f46" font-size="27" font-weight="700" text-anchor="start">02   旧段还能覆盖多久的等待？</text>
+<text x="1155" y="319" fill="#476174" font-size="17" font-weight="500" text-anchor="end">静态预览  /  两个 ID 各 8 轮</text>
+<text x="42" y="356" fill="#476174" font-size="18" font-weight="400" text-anchor="start">每个点表示从腕图服务时间戳到整段校验结束的时长。虚线只表示 30 Hz 下的时间窗口。</text>
+<line x1="221.0" x2="221.0" y1="409" y2="546" stroke="#ccd8df" stroke-dasharray="0" stroke-width="1"/>
+<text x="221.0" y="573" fill="#476174" font-size="16" font-weight="400" text-anchor="middle">0 s</text>
+<line x1="424.4090909090909" x2="424.4090909090909" y1="409" y2="546" stroke="#ccd8df" stroke-dasharray="0" stroke-width="1"/>
+<text x="424.4090909090909" y="573" fill="#476174" font-size="16" font-weight="400" text-anchor="middle">0.5 s</text>
+<line x1="627.8181818181818" x2="627.8181818181818" y1="409" y2="546" stroke="#ccd8df" stroke-dasharray="0" stroke-width="1"/>
+<text x="627.8181818181818" y="573" fill="#476174" font-size="16" font-weight="400" text-anchor="middle">1 s</text>
+<line x1="831.2272727272726" x2="831.2272727272726" y1="409" y2="546" stroke="#ccd8df" stroke-dasharray="0" stroke-width="1"/>
+<text x="831.2272727272726" y="573" fill="#476174" font-size="16" font-weight="400" text-anchor="middle">1.5 s</text>
+<line x1="1034.6363636363635" x2="1034.6363636363635" y1="409" y2="546" stroke="#ccd8df" stroke-dasharray="0" stroke-width="1"/>
+<text x="1034.6363636363635" y="573" fill="#476174" font-size="16" font-weight="400" text-anchor="middle">2 s</text>
+<line x1="492.2121212121212" x2="492.2121212121212" y1="408" y2="546" stroke="#a9470a" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="492.2121212121212" y="398" fill="#a9470a" font-size="17" font-weight="600" text-anchor="middle">20 行   0.667 s</text>
+<line x1="763.4242424242424" x2="763.4242424242424" y1="408" y2="546" stroke="#a9470a" stroke-dasharray="6 5" stroke-width="2"/>
+<text x="763.4242424242424" y="398" fill="#a9470a" font-size="17" font-weight="600" text-anchor="middle">40 行   1.333 s</text>
+<text x="42" y="443" fill="#152f46" font-size="20" font-weight="700" text-anchor="start">mono</text>
+<text x="42" y="464" fill="#476174" font-size="15" font-weight="400" text-anchor="start">中位 836 ms</text>
+<line x1="221" x2="1116" y1="444" y2="444" stroke="#b9cbd6" stroke-dasharray="0" stroke-width="1"/>
+<circle cx="533.1637954545454" cy="444" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="535.7186136363637" cy="429" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="543.940409090909" cy="459" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="546.4504772727273" cy="414" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="575.847159090909" cy="444" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="580.6069318181818" cy="429" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="584.9842954545454" cy="459" r="6.7" stroke="white" stroke-width="1.4" fill="#225e9a"/>
+<circle cx="1041.8329772727272" cy="444" r="6.7" stroke="white" stroke-width="1.4" fill="#a9470a"/>
+<text x="1053.8329772727272" y="433" fill="#a9470a" font-size="16" font-weight="600" text-anchor="start">2.018 s</text>
+<text x="42" y="515" fill="#152f46" font-size="20" font-weight="700" text-anchor="start">preview</text>
+<text x="42" y="536" fill="#476174" font-size="15" font-weight="400" text-anchor="start">中位 801 ms</text>
+<line x1="221" x2="1116" y1="516" y2="516" stroke="#b9cbd6" stroke-dasharray="0" stroke-width="1"/>
+<circle cx="517.672159090909" cy="516" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="537.1017954545455" cy="516" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="539.5427045454545" cy="501" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="541.7517272727273" cy="531" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="551.7065681818182" cy="516" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="561.8892272727272" cy="501" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="569.2933181818182" cy="516" r="6.7" stroke="white" stroke-width="1.4" fill="#007b75"/>
+<circle cx="774.5819090909091" cy="516" r="6.7" stroke="white" stroke-width="1.4" fill="#a9470a"/>
+<text x="786.5819090909091" y="505" fill="#a9470a" font-size="16" font-weight="600" text-anchor="start">1.361 s</text>
+<text x="42" y="620" fill="#152f46" font-size="18" font-weight="600" text-anchor="start">20 行窗口覆盖 0/16，40 行窗口覆盖 14/16。连续接段还要计入新段时效、制动余量和平台回执约束。</text>
+</g></svg>

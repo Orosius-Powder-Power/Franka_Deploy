@@ -1,0 +1,13 @@
+[Unit]
+Description=FR3 single-arm test console
+After=fr3-camera.service
+Wants=fr3-camera.service
+
+[Service]
+WorkingDirectory=/home/franka/honghaoyang
+ExecStart=/home/franka/roboapi/.venv/bin/python /home/franka/honghaoyang/server.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><title>FR3 真机测试台</title>
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header class="mast"><div class="heading"><span class="arm-mark" aria-hidden="true">⌁</span><h1>FR3 真机测试台</h1></div><div class="machine"><span id="connection" class="indicator">正在连接</span><span class="model-name">Franka Research 3</span></div></header>
+<main>
+<div class="top-grid">
+<section class="card cameras" aria-labelledby="camera-heading">
+<div class="card-heading"><h2 id="camera-heading">工位视角</h2><span id="camera-count" class="minor">读取相机…</span></div>
+<div class="camera-grid">
+<figure class="camera primary" data-role="wrist"><figcaption>腕部相机</figcaption><img hidden alt="腕部相机实时画面"><span class="cam-empty">正在连接…</span></figure>
+<figure class="camera" data-role="front"><figcaption>前视相机</figcaption><img hidden alt="前视相机实时画面"><span class="cam-empty">正在连接…</span></figure>
+<figure class="camera" data-role="rear"><figcaption>后视相机</figcaption><img hidden alt="后视相机实时画面"><span class="cam-empty">正在连接…</span></figure>
+</div>
+<div class="telemetry"><div><span>任务状态</span><strong id="phase">读取中</strong></div><div><span>推理轮次</span><strong id="turn">—</strong></div><div><span>本轮已派发动作</span><strong id="executed">—</strong></div></div>
+</section>
+<section class="card controls" aria-labelledby="task-heading">
+<div class="card-heading"><h2 id="task-heading">测试控制</h2></div>
+<div id="desk" class="desk" role="status">读取 Desk 状态…</div>
+<form id="task">
+<div class="field"><div class="row"><label for="model">模型</label><button type="button" id="reload" class="link">刷新列表</button></div><select id="model" required><option value="">读取模型…</option></select><small id="model-notice" aria-live="polite" hidden></small>
+<div id="piper-options" hidden>
+<div class="piper-inputs"><label><input type="checkbox" id="rotate-wrist" checked>腕部旋转 180°</label><label><input type="checkbox" id="include-front" autocomplete="off">同时上传前视到 Awomo</label></div>
+<small id="piper-note"></small>
+</div>
+</div>
+<div class="field"><div class="row"><label for="instruction">任务指令</label><div class="voice"><select aria-label="语音识别语言" id="speech-language"><option value="zh-CN">中文</option><option value="en-US">English</option></select><button type="button" id="dictate" class="link">语音输入</button></div></div><textarea id="instruction" rows="2" required maxlength="2000" placeholder="用中文或英文描述任务"></textarea><small id="speech-status" aria-live="polite" hidden></small></div>
+<div class="run-config"><div class="field"><label for="rounds">推理轮数</label><input id="rounds" type="number" value="1" min="1" max="48" step="1" required></div><fieldset><legend>执行方式</legend><div class="segmented"><label><input type="radio" name="mode" value="preview" checked><span>仅推理</span></label><label><input type="radio" name="mode" value="live"><span>真机执行</span></label></div></fieldset></div>
+<div class="actions"><button class="primary-btn" id="start" type="submit" disabled>开始测试</button><button class="stop-btn" id="stop" type="button" disabled>停止任务</button><button class="home-btn" id="home" type="button" disabled>回 Home</button></div>
+</form>
+<div id="motion-feedback" class="desk" role="status" hidden></div>
+<div id="task-error" class="notice" role="alert" hidden></div>
+<div id="home-result" class="desk" hidden></div>
+<div id="notice" class="notice" role="status" hidden></div>
+</section></div>
+
+<div class="details-grid">
+<section class="card images"><div class="card-heading"><h2>模型图像</h2><button type="button" class="link" id="wrist-detail" aria-pressed="false" hidden>放大右腕</button><span class="minor" id="image-round"></span></div><div class="pair">
+<figure><figcaption id="input-caption">本轮输入帧</figcaption><div class="still"><img id="observed" hidden alt="本轮观测或模型输入预览"><span>等待本轮观测</span></div></figure>
+<figure><figcaption id="prediction-caption">模型预测图</figcaption><div class="still"><img id="predicted" hidden alt="模型返回的预测图像"><span id="prediction-empty">等待模型返回</span></div></figure>
+</div></section>
+<section class="card"><div class="card-heading"><h2>观测状态</h2><button class="link" type="button" id="observe" disabled>读取真机状态</button></div><div class="readouts"><div><h3>模型输入 state</h3><pre id="state">等待本轮观测</pre></div><div><h3>机械臂反馈</h3><pre id="measured">等待实测反馈</pre></div></div></section>
+</div>
+<div class="details-grid">
+<section class="card"><div class="card-heading"><h2>动作序列</h2>
+<select id="action-source" aria-label="动作来源" hidden><option value="fr3">FR3 目标 · 8 维</option><option value="piper">Piper 原始 · 14 维</option></select>
+<span class="minor" id="action-count">0 步</span></div><div class="action-chart" id="chart" hidden><canvas id="plot" aria-label="所选动作维度在各步的模型输出" role="img"></canvas><div class="chart-caption"><span id="plot-range"></span><label>动作维度 <select id="plot-column" aria-label="动作曲线维度"></select></label></div></div><div class="table-scroll" id="action-table">等待模型输出</div></section>
+<section class="card"><div class="card-heading"><h2>运行记录</h2></div><ol id="events"><li>暂无运行记录</li></ol></section>
+</div>
+</main>
+<dialog id="confirm"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-body"></p><div class="confirm-actions"><button type="submit" value="cancel" autofocus>取消</button><button type="submit" value="confirm" class="primary-btn" id="confirm-ok"></button></div></form></dialog>
+</body></html>

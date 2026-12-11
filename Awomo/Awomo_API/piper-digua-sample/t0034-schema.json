@@ -1,0 +1,219 @@
+{
+    "cameras": [
+        "front",
+        "left_wrist",
+        "right_wrist"
+    ],
+    "image_sizes": [
+        [
+            1280,
+            720
+        ],
+        [
+            640,
+            360
+        ],
+        [
+            320,
+            180
+        ]
+    ],
+    "input_contract": {
+        "id": "ap342-t0034-shared-q-history2-v1",
+        "image_groups": [
+            {
+                "offset_seconds": -1.6,
+                "role": "history"
+            },
+            {
+                "offset_seconds": 0.0,
+                "role": "current"
+            }
+        ],
+        "layouts": [
+            "views"
+        ],
+        "state": {
+            "gripper_range": [
+                0,
+                0.1
+            ],
+            "gripper_unit": "m",
+            "joint_unit": "rad",
+            "layout": "left_joints_1_to_6,left_gripper,right_joints_1_to_6,right_gripper",
+            "shape": [
+                14
+            ]
+        },
+        "timestamps_optional": true
+    },
+    "model": "ap342-t0034-shared-q-ema120000",
+    "optimizer_updates": 120000,
+    "output": {
+        "gripper_unit": "m",
+        "joint_unit": "rad",
+        "model_action_hz": 15,
+        "shape": [
+            24,
+            14
+        ]
+    },
+    "prediction_image": {
+        "height": 288,
+        "media_type": "image/jpeg",
+        "offset_seconds": 1.6,
+        "supported": true,
+        "width": 320
+    },
+    "request_encodings": [
+        "identity"
+    ],
+    "request_schema": {
+        "$defs": {
+            "ImageGroup": {
+                "additionalProperties": false,
+                "properties": {
+                    "images": {
+                        "additionalProperties": {
+                            "type": "string"
+                        },
+                        "title": "Images",
+                        "type": "object"
+                    },
+                    "role": {
+                        "enum": [
+                            "history",
+                            "current"
+                        ],
+                        "title": "Role",
+                        "type": "string"
+                    },
+                    "timestamps": {
+                        "anyOf": [
+                            {
+                                "additionalProperties": {
+                                    "anyOf": [
+                                        {
+                                            "type": "integer"
+                                        },
+                                        {
+                                            "type": "number"
+                                        }
+                                    ]
+                                },
+                                "type": "object"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "title": "Timestamps"
+                    }
+                },
+                "required": [
+                    "role",
+                    "images"
+                ],
+                "title": "ImageGroup",
+                "type": "object"
+            }
+        },
+        "additionalProperties": false,
+        "properties": {
+            "image_groups": {
+                "items": {
+                    "$ref": "#/$defs/ImageGroup"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "title": "Image Groups",
+                "type": "array"
+            },
+            "image_layout": {
+                "const": "views",
+                "title": "Image Layout",
+                "type": "string"
+            },
+            "include_model_image": {
+                "default": false,
+                "title": "Include Model Image",
+                "type": "boolean"
+            },
+            "include_prediction_image": {
+                "default": false,
+                "title": "Include Prediction Image",
+                "type": "boolean"
+            },
+            "input_contract": {
+                "const": "ap342-t0034-shared-q-history2-v1",
+                "title": "Input Contract",
+                "type": "string"
+            },
+            "instruction": {
+                "title": "Instruction",
+                "type": "string"
+            },
+            "model": {
+                "const": "ap342-t0034-shared-q-ema120000",
+                "title": "Model",
+                "type": "string"
+            },
+            "observation_id": {
+                "anyOf": [
+                    {
+                        "maxLength": 256,
+                        "type": "string"
+                    },
+                    {
+                        "type": "null"
+                    }
+                ],
+                "default": null,
+                "title": "Observation Id"
+            },
+            "preprocessing": {
+                "const": "raw_views_v1",
+                "title": "Preprocessing",
+                "type": "string"
+            },
+            "state": {
+                "items": {},
+                "title": "State",
+                "type": "array"
+            }
+        },
+        "required": [
+            "model",
+            "input_contract",
+            "image_layout",
+            "preprocessing",
+            "image_groups",
+            "instruction",
+            "state"
+        ],
+        "title": "InferenceRequest",
+        "type": "object"
+    },
+    "revision": "ap342-t0034-shared-q-ema120000-p6k8-v2",
+    "session": {
+        "supported": false
+    },
+    "state": {
+        "gripper_range": [
+            0,
+            0.1
+        ],
+        "gripper_unit": "m",
+        "joint_unit": "rad",
+        "layout": "left_joints_1_to_6,left_gripper,right_joints_1_to_6,right_gripper",
+        "shape": [
+            14
+        ]
+    },
+    "stateless": true,
+    "statistics_sha256": "d8a7a4b0451651c2700ee32f17c87e773a953aa842b22bc7e4cf582a9720e2ef",
+    "training_id": "T0034",
+    "weight_variant": "ema",
+    "weights_sha256": "55ad68ecda6f33f9f65888b1de0446a5ce8a03c5d5d81c98d4fde2ca7b414dea"
+}
