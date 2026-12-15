@@ -25,6 +25,29 @@ recordings/
 logs/
 *.log
 
+# Retired W01 paper-board experiment (not the 30 mm FR3 calibration)
+/Poke/wrist_capture.py
+/Poke/wrist_evaluate.py
+/test/test_wrist_capture.py
+/test/test_wrist_evaluate.py
+/docs/poke-fr3-calibration/Poke-FR3-Wrist-Charuco-A4.pdf
+/docs/poke-fr3-calibration/W01-五折误差图-20261214.png
+/docs/poke-fr3-calibration/腕相机内参复核-20261211.md
+/docs/poke-fr3-calibration/*-20261214.md
+
+# Local lab notes, procurement, superseded fits and single-placement poses
+/docs/poke-fr3-calibration/*.local.md
+/docs/poke-fr3-calibration/采购申请-Q9-300-30/
+/docs/poke-fr3-calibration/办公室硬板内参验证-20261215.md
+/docs/poke-fr3-calibration/办公室硬板补采与粗外参-20261215.md
+/docs/poke-fr3-calibration/腕相机内参候选-20261215.json
+/docs/poke-fr3-calibration/腕相机对棋盘粗外参-20261215.json
+
+# These three exports embed actual wrist images. Keep the aggregate plots.
+/docs/poke-fr3-calibration/内参图册-20261215/00-内参标定总览.png
+/docs/poke-fr3-calibration/内参图册-20261215/05-选定内参.png
+/docs/poke-fr3-calibration/内参图册-20261215/FR3-腕相机内参标定图册.pdf
+
 # Local development artifacts
 __pycache__/
 *.py[cod]

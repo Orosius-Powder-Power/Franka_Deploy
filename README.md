@@ -30,7 +30,7 @@ cd /home/franka/honghaoyang
 | 平台 | 配置 | 适配代码 | 接口资料 |
 | --- | --- | --- | --- |
 | Awomo | [config.py](Awomo/config.py) 包含接口地址、模型、视角、时间间隔和归一化统计 | [接口与采样](Awomo/provider.py)、[单臂占位](Awomo/single.py)、[PiPER 映射](Awomo/piper_bridge.py)、[密钥设置](Awomo/setup_awomo.py) | [Awomo_API](Awomo/Awomo_API/API.md) |
-| Poke | [config.py](Poke/config.py) 包含官方端点、DNS 设置和密钥路径 | [接口与会话](Poke/provider.py) | [Poke RoboAPI](Poke/Poke%20RoboAPI.md) |
+| Poke | [config.py](Poke/config.py) 包含官方端点、DNS 设置、密钥路径和腕相机内参 | [接口与会话](Poke/provider.py)、[腕相机投影](Poke/wrist_intrinsics.py) | [Poke RoboAPI](Poke/Poke%20RoboAPI.md) · [内参选取与验证](docs/poke-fr3-calibration/README.md) |
 
 [server.py](server.py) 注册两个平台，共用接口在 [model_provider.py](model_provider.py)。运行入口、模型 ID 和网页选择项保持不变。请将密钥保留在服务端环境变量或受限文件中，勿写入平台源码或示例。
 

@@ -1,0 +1,268 @@
+{
+  "id": "fr3-office-9x12-20261215-115609",
+  "active": false,
+  "status": "static_offline_candidate",
+  "approved_for_control": false,
+  "full_frame_validated": false,
+  "camera": "DJI Osmo Action 6 + OEM FOV Boost Lens, wrist USB webcam, RS ultra-wide per operator, mode not read from firmware",
+  "board": "9x12 office checkerboard, 8x11 inner corners, nominal 0.030 m spacing. No W01 data or warp parameters.",
+  "size_wh": [
+    1280,
+    720
+  ],
+  "coordinates": "Zero-based pixel centres. u right, v down. X right, Y down, Z forward in the matching optical frame.",
+  "notes": [
+    "Choose exactly one profile by observed orientation. Native supplemental stream has gripper at top. No auto detection applied in deployment.",
+    "If reorienting to the reference profile, use (1279-u,719-v) and diag(-1,-1,1) on source camera vectors. Do not transform twice.",
+    "Neither profile is valid for arbitrary crops or other EIS/view modes. No motion, flange, metric or Home validation.",
+    "Nonstandard angular projection. Do not feed the ten coefficients to OpenCV undistort, solvePnP or fisheye routines."
+  ],
+  "model": "axis7t",
+  "opencv_distortion_compatible": false,
+  "order": [
+    "fx",
+    "fy",
+    "cx",
+    "cy",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "p1",
+    "p2",
+    "g",
+    "h"
+  ],
+  "angular_input": "H = hypot(X,Y), theta = atan2(H,Z) in radians. For Z > 0, (x,y) = theta*(X,Y)/H if H>0 else (0,0). s = x*x+y*y.",
+  "u": "cx + fx*(x*(1+a*x*x+b*y*y+e*s**2+g*s**3) + 2*p1*x*y + p2*(s+2*x*x))",
+  "v": "cy + fy*(y*(1+c*x*x+d*y*y+f*s**2+h*s**3) + p1*(s+2*y*y) + 2*p2*x*y)",
+  "profiles": {
+    "native_gripper_top": {
+      "K_px": [
+        [
+          327.73182071599433,
+          0,
+          640.0450518994819
+        ],
+        [
+          0,
+          334.2555934226821,
+          366.17863884889977
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "parameters": {
+        "fx": 327.73182071599433,
+        "fy": 334.2555934226821,
+        "cx": 640.0450518994819,
+        "cy": 366.17863884889977,
+        "a": 0.43743399522307164,
+        "b": 0.2889747936831225,
+        "c": 0.23843685817949467,
+        "d": 0.15010965791077996,
+        "e": -0.19858199436279744,
+        "f": -0.12084330210195042,
+        "p1": -0.00443894482834312,
+        "p2": -0.0007701492071876859,
+        "g": 0.1105390857530853,
+        "h": 0.055361657810099565
+      },
+      "rotation_deg_to_reference": 180,
+      "example_camera_xyz": [
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.4,
+          -0.1,
+          1.0
+        ],
+        [
+          -0.3,
+          0.5,
+          1.0
+        ],
+        [
+          -0.6,
+          -0.3,
+          1.0
+        ]
+      ],
+      "example_uv": [
+        [
+          640.0450518994819,
+          366.17863884889977
+        ],
+        [
+          772.0030258653871,
+          333.1920448631875
+        ],
+        [
+          544.2998506632155,
+          522.6037273076117
+        ],
+        [
+          444.9269953323565,
+          271.3406474563816
+        ]
+      ]
+    },
+    "reference_gripper_bottom": {
+      "K_px": [
+        [
+          327.73182071599433,
+          0,
+          638.9549481005181
+        ],
+        [
+          0,
+          334.2555934226821,
+          352.82136115110023
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "parameters": {
+        "fx": 327.73182071599433,
+        "fy": 334.2555934226821,
+        "cx": 638.9549481005181,
+        "cy": 352.82136115110023,
+        "a": 0.43743399522307164,
+        "b": 0.2889747936831225,
+        "c": 0.23843685817949467,
+        "d": 0.15010965791077996,
+        "e": -0.19858199436279744,
+        "f": -0.12084330210195042,
+        "p1": 0.00443894482834312,
+        "p2": 0.0007701492071876859,
+        "g": 0.1105390857530853,
+        "h": 0.055361657810099565
+      },
+      "rotation_deg_to_reference": 0,
+      "example_camera_xyz": [
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.4,
+          -0.1,
+          1.0
+        ],
+        [
+          -0.3,
+          0.5,
+          1.0
+        ],
+        [
+          -0.6,
+          -0.3,
+          1.0
+        ]
+      ],
+      "example_uv": [
+        [
+          638.9549481005181,
+          352.82136115110023
+        ],
+        [
+          770.9260468977465,
+          320.30494883704466
+        ],
+        [
+          542.7094666092923,
+          511.16293904391375
+        ],
+        [
+          445.107777930423,
+          259.57762603192293
+        ]
+      ]
+    }
+  },
+  "frozen_local": "2026-12-15T11:56:09.504312+08:00",
+  "sealed_sha256": "1571e3c31e01feb9860d1f94cff324af261f639e83ec86b0a6eb37d38c9de750",
+  "holdouts_in_fit": false,
+  "scores_in_original_pixels": {
+    "cv": {
+      "n": 5788,
+      "views": 71,
+      "batches": 10,
+      "median": 0.28611396252828275,
+      "p95": 0.6822043456919245,
+      "p99": 0.9777142724179881,
+      "top": 5.740707613283092,
+      "rms": 0.4003872994220978,
+      "over15": 11,
+      "over1": 49
+    },
+    "check": {
+      "n": 681,
+      "views": 8,
+      "batches": 1,
+      "median": 0.25541869503674297,
+      "p95": 0.5609706589527472,
+      "p99": 0.8890467995976181,
+      "top": 1.24577131717266,
+      "rms": 0.3300456524618303,
+      "over15": 0,
+      "over1": 3
+    },
+    "prior_holdout_with_new": {
+      "n": 462,
+      "views": 7,
+      "batches": 1,
+      "median": 0.2847548951685833,
+      "p95": 0.8024370644463581,
+      "p99": 1.566261998571045,
+      "top": 2.1957325434569057,
+      "rms": 0.4423770630579261,
+      "over15": 7,
+      "over1": 11
+    },
+    "baseline_on_added_check": {
+      "n": 681,
+      "views": 8,
+      "batches": 1,
+      "median": 0.2583453767612022,
+      "p95": 0.6121619400821857,
+      "p99": 0.8770017276954754,
+      "top": 1.232558373263328,
+      "rms": 0.34066656837732884,
+      "over15": 0,
+      "over1": 4
+    }
+  },
+  "coverage_reference_orientation": {
+    "rect": [
+      63.62782669067383,
+      13.383949756622314,
+      1249.4249181747437,
+      640.4442138671875
+    ],
+    "hull_pct": 59.9589108885669,
+    "touched": 38,
+    "atleast3_2": 29
+  },
+  "new_check_extrema_uv_reference": [
+    411.40087890625,
+    50.041748046875,
+    1188.9606704711914,
+    582.7786102294922
+  ],
+  "limits": "Bounding box and hull describe sampling only. No new check points below row 600 or in leftmost 160 columns in reference orientation. Earlier holdout still has one failed pose.",
+  "local_source": "../../captures/poke-wrist-p0/20261215-office-extra/geo.py",
+  "local_source_sha256": "68083524f398431555ee5d6cac0f1d73bdea806c29fcad319d4bdbd451cefeb0"
+}
