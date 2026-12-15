@@ -25,12 +25,19 @@ cd /home/franka/honghaoyang
 
 测试控制区显示 Desk 状态、已解锁轴数和 FCI。出现 td2Timeout 时，按 Desk 提示完成安全自检。返回 Home 时，先结束进行中的任务，确认 Desk 已解锁七轴、启用 FCI，且当前位置到 Home 的整段关节回程有净空，再点击「回 Home」。本站复用 [实验七轴 Home 和低速轨迹](../franka-control-center/src/franka_control/reset.py)。确认后起点偏移大于 0.01 rad 时重新核对。已在 Home 容差内时直接验收。返回后用至少半秒的 FCI 实测数据核对最大角误差 0.003 rad 和最大关节速度 0.01 rad/s。直接关节回程没有环境避障能力；有接触、线缆缠绕或回程被遮挡时，需在现场先解除约束。
 
-## 平台目录与配置
+## 工位与模型配置
+
+所有模型通过 `from station_config import camera, robot` 读取同一工位。新增模型时，直接复用[工位配置接口](station_config/README.md)，只在平台目录维护各自的请求协议、图像处理、模型参数和凭据。
+
+| 共享配置 | 入口 |
+| --- | --- |
+| 相机服务、腕相机内参、腕部手眼外参、前后相机出厂内参 | [camera.py](station_config/camera.py) · [腕相机标定与验证](docs/poke-fr3-calibration/README.md) |
+| FR3 七轴 Home、复位容差、夹爪行程、RoboAPI 任务标定和工位范围 | [robot.py](station_config/robot.py) |
 
 | 平台 | 配置 | 适配代码 | 接口资料 |
 | --- | --- | --- | --- |
 | Awomo | [config.py](Awomo/config.py) 包含接口地址、模型、视角、时间间隔和归一化统计 | [接口与采样](Awomo/provider.py)、[单臂占位](Awomo/single.py)、[PiPER 映射](Awomo/piper_bridge.py)、[密钥设置](Awomo/setup_awomo.py) | [Awomo_API](Awomo/Awomo_API/API.md) |
-| Poke | [config.py](Poke/config.py) 包含官方端点、DNS 设置、密钥路径和腕相机内参 | [接口与会话](Poke/provider.py)、[腕相机投影](Poke/wrist_intrinsics.py) | [Poke RoboAPI](Poke/Poke%20RoboAPI.md) · [内参选取与验证](docs/poke-fr3-calibration/README.md) |
+| Poke | [config.py](Poke/config.py) 包含官方端点、DNS 设置和密钥路径 | [接口与会话](Poke/provider.py) | [Poke RoboAPI](Poke/Poke%20RoboAPI.md) |
 
 [server.py](server.py) 注册两个平台，共用接口在 [model_provider.py](model_provider.py)。运行入口、模型 ID 和网页选择项保持不变。请将密钥保留在服务端环境变量或受限文件中，勿写入平台源码或示例。
 

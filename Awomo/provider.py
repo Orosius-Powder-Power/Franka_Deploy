@@ -14,11 +14,12 @@ import httpx
 from PIL import Image, ImageOps
 
 from model_provider import HistorySession, Prediction
+from station_config import robot
 
 from .config import (BASE_URL, CAMERAS, DIGUA, FRAME_SIZE, HISTORY_S, HISTORY_TOLERANCE_S,
                      LAYOUT, MODELS, VIEW_SKEW_S, api_key)
 from .single import arm_summary, left_placeholder
-from .piper_bridge import OPENING_M, PIPER_MAX_OPENING_M, PiperBridge
+from .piper_bridge import PIPER_MAX_OPENING_M, PiperBridge
 
 
 def _check_schema(schema, model):
@@ -262,9 +263,9 @@ class AwomoSession(HistorySession):
             # Keep the raw policy output and previews available for diagnosis.
             actions, error = [], str(exc)
         note = arm_summary(state, rows)
-        wide = sum(row[13] > OPENING_M for row in rows)
+        wide = sum(row[13] > robot.GRIPPER_OPENING_M for row in rows)
         if wide and not error:
-            note += f' · {wide} 步右夹爪目标超过 85 mm，已映射为 2F-85 全开'
+            note += f' · {wide} 步右夹爪目标超过 {robot.GRIPPER_OPENING_M * 1000:g} mm，已映射为 2F-85 全开'
         return Prediction(actions, image, data['id'], model_image=data.get('model_image'),
                           raw_actions=rows, prediction_status=status,
                           prediction_offset_s=info.get('offset_seconds'), mapping_error=error,

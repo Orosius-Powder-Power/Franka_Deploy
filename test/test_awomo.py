@@ -16,7 +16,7 @@ from scipy.spatial.transform import Rotation
 from Awomo.config import DEPLOYMENTS, DIGUA, LEFT_RANGES, MODELS
 from Awomo.provider import AwomoProvider, BLACK_VIEW, CameraHistory, _response_rows, _jpeg
 from Awomo.single import left_placeholder
-from hardware import HOME_JOINTS
+from station_config.robot import HOME_JOINTS
 from franka_infra.control.kinematics import fk
 from Awomo.piper_bridge import PIPER_HOME, PiperBridge, piper_fk
 from workbench import Workbench

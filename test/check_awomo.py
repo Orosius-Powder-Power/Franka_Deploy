@@ -11,7 +11,7 @@ from scipy.spatial.transform import Rotation
 
 from Awomo.config import MODELS
 from Awomo.provider import AwomoProvider, BLACK_VIEW, _jpeg
-from hardware import HOME_JOINTS
+from station_config.robot import HOME_JOINTS
 from franka_infra.control.kinematics import fk
 
 

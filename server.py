@@ -11,11 +11,12 @@ from urllib.parse import urlsplit
 
 from hardware import Hardware, desk_status
 from Awomo.provider import AwomoProvider
-from roboapi.config import load
+from station_config import camera, robot
 from Poke.provider import PokeBotProvider
 from workbench import Workbench
 
 HERE = Path(__file__).resolve().parent
+CAMERA_PATHS = {f'/camera/{role}.jpg': role for role in camera.CAMERA_ROLES}
 ASSETS = {'/': ('index.html','text/html; charset=utf-8'), '/app.js': ('app.js','application/javascript'),
           '/style.css': ('style.css','text/css')}
 
@@ -56,8 +57,8 @@ class Handler(BaseHTTPRequestHandler):
             elif path=='/api/models': self.result(app.catalog())
             elif path=='/api/status': self.result(app.status())
             elif path=='/api/desk': self.result(desk_status(self.server.robot_host))
-            elif path in ('/camera/wrist.jpg','/camera/front.jpg','/camera/rear.jpg'):
-                data, stamp = app.camera(path.split('/')[-1][:-4])
+            elif path in CAMERA_PATHS:
+                data, stamp = app.camera(CAMERA_PATHS[path])
                 self.reply(200, 'image/jpeg', data, stamp)
             elif path.startswith('/frames/'): self.reply(200,*app.frame(path))
             else: self.result({'error':'未知路径'},404)
@@ -107,7 +108,7 @@ def main():
         providers[provider.name]=provider
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     with ThreadingHTTPServer(('127.0.0.1',args.port),Handler) as server:
-        server.robot_host = load(Hardware().config_path).arm.host
+        server.robot_host = robot.load_config().arm.host
         server.app=Workbench(providers,Hardware)
         print(f'Franka 控制台 http://127.0.0.1:{server.server_port}',flush=True)
         try: server.serve_forever()

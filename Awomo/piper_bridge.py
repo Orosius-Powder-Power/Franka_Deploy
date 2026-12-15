@@ -3,7 +3,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
-from hardware import HOME_JOINTS
+from station_config import robot
 from franka_infra.control.kinematics import fk
 
 
@@ -15,9 +15,8 @@ _OFFSETS = np.deg2rad([0, -172.22, -102.78, 0, 0, 0])
 # Joint limits from AgileX piper_description.urdf.
 LOW = np.array([-2.618, 0, -2.967, -1.745, -1.22, -2.0944])
 HIGH = np.array([2.618, 3.14, 0, 1.745, 1.22, 2.0944])
-# Virtual reference, pointing down. Axes of both robot bases are parallel.
+# Virtual PiPER reference only. The physical FR3 Home is shared by all providers.
 PIPER_HOME = np.array([0., 1.6, -.95, 0., 1., 0.])
-OPENING_M = .085  # Robotiq 2F-85 nominal travel
 PIPER_MAX_OPENING_M = .1  # Awomo's physical gripper_range
 
 
@@ -36,7 +35,7 @@ def piper_fk(joints):
 class PiperBridge:
     def __init__(self, adapter):
         # Use the same calibrated task axes and flange centre as Hardware._native.
-        home = adapter.task_from_base @ fk(np.asarray(HOME_JOINTS)).T_flange @ adapter.native_from_tool
+        home = adapter.task_from_base @ fk(np.asarray(robot.HOME_JOINTS)).T_flange @ adapter.native_from_tool
         reference = piper_fk(PIPER_HOME)
         self.axes = adapter.task_from_base[:3, :3]
         self.origin = home[:3, 3] - self.axes @ reference[:3, 3]
@@ -64,7 +63,7 @@ class PiperBridge:
                 or np.linalg.norm(result.fun[3:]) > .001):
             raise ValueError('当前法兰位姿没有可用的 Piper 逆解，请核对工位和起点')
         self.seed = result.x
-        return result.x.tolist() + [float(measured[7]) * OPENING_M]
+        return result.x.tolist() + [float(measured[7]) * robot.GRIPPER_OPENING_M]
 
     def actions(self, rows):
         targets = []
@@ -75,7 +74,7 @@ class PiperBridge:
             if not 0 <= row[13] <= PIPER_MAX_OPENING_M:
                 raise ValueError(f'第 {index} 步右夹爪开口 {row[13]*1000:.2f} mm 超出 Piper 协议范围')
             position, rotation = self._pose(joints)
-            # Preserve physical widths through 85 mm. A wider valid request means fully open.
-            opening = min(row[13], OPENING_M) / OPENING_M
+            # A wider valid request means fully open on the installed gripper.
+            opening = min(row[13], robot.GRIPPER_OPENING_M) / robot.GRIPPER_OPENING_M
             targets.append([*position.tolist(), *rotation.as_quat().tolist(), opening])
         return targets

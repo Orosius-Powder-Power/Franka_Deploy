@@ -12,12 +12,13 @@ import uuid
 
 from PIL import Image, ImageChops, ImageStat
 from model_provider import HistorySession
+from station_config import camera as camera_config
 
 
 def camera_frame(role):
-    if role not in ('wrist', 'front', 'rear'):
+    if role not in camera_config.CAMERA_ROLES:
         raise ValueError('未知相机')
-    with closing(http.client.HTTPConnection('127.0.0.1', 8766, timeout=1.5)) as conn:
+    with closing(http.client.HTTPConnection(*camera_config.SERVICE_ADDRESS, timeout=1.5)) as conn:
         conn.request('GET', '/snapshot/' + role)
         response = conn.getresponse()
         if response.status != 200 or response.getheader('Content-Type') != 'image/jpeg':

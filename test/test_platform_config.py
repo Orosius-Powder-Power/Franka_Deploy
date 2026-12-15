@@ -56,7 +56,7 @@ class PlatformConfigTest(unittest.TestCase):
 
     def test_server_registers_both_platforms_without_opening_sessions(self):
         with (patch.object(sys, 'argv', ['server.py']), patch.object(server, 'ThreadingHTTPServer'),
-              patch.object(server, 'Hardware'), patch.object(server, 'load'),
+              patch.object(server, 'Hardware'), patch.object(server.robot, 'load_config'),
               patch.object(server, 'Workbench') as workbench, patch.object(server, 'signal'),
               patch.object(server, 'logging'), patch('builtins.print')):
             server.main()

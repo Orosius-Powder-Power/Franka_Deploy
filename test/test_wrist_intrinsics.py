@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from Poke import config
+from station_config import camera as config
 
 
 RESULT = (Path(__file__).resolve().parents[1] / 'docs' / 'poke-fr3-calibration'
@@ -35,6 +35,28 @@ class WristIntrinsicsTest(unittest.TestCase):
             rotated_u, rotated_v = bottom.project(-x, -y, z)
             self.assertAlmostEqual(rotated_u, 1279 - u, places=9)
             self.assertAlmostEqual(rotated_v, 719 - v, places=9)
+
+    def test_output_view_scales_pixel_centres_and_preserves_angular_coefficients(self):
+        for side in ('top', 'bottom'):
+            raw = config.wrist_intrinsics(gripper_at=side, size_wh=(1280, 720))
+            u, v = raw.project(.4, -.1, 1)
+            for turn in (False, True):
+                out = config.wrist_intrinsics(gripper_at=side, size_wh=(1280, 720),
+                                              output_size_wh=(640, 360), rotate_180=turn)
+                x, y = out.project(-.4, .1, 1) if turn else out.project(.4, -.1, 1)
+                self.assertAlmostEqual(x, (1279 - u if turn else u) * .5 - .25, places=9)
+                self.assertAlmostEqual(y, (719 - v if turn else v) * .5 - .25, places=9)
+                self.assertEqual(out.fx, raw.fx / 2)
+                self.assertEqual(out.fy, raw.fy / 2)
+                self.assertEqual(out.p1, -raw.p1 if turn else raw.p1)
+                self.assertEqual(out.p2, -raw.p2 if turn else raw.p2)
+
+    def test_no_implicit_crop_pad_or_rotation(self):
+        for size in [(640, 640), (0, 0), (-640, -360), (640, 359)]:
+            with self.assertRaises(ValueError):
+                config.wrist_intrinsics(gripper_at='top', size_wh=(1280, 720), output_size_wh=size)
+        with self.assertRaises(ValueError):
+            config.wrist_intrinsics(gripper_at='top', size_wh=(1280, 720), rotate_180='false')
 
     def test_reject_unknown_orientation_thumbnail_and_invalid_points(self):
         for side, size in [('auto', (1280, 720)), ('top', (640, 360)), ('bottom', (720, 1280))]:

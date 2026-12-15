@@ -6,32 +6,24 @@ the camera service; timestamps here are the robot clock and host monotonic clock
 """
 from __future__ import annotations
 
-import hashlib
 import http.client
 import json
 import logging
 import math
-import os
 import ssl
-import sys
 import time
 from contextlib import closing
-from pathlib import Path
 
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-ROOT = Path(__file__).resolve().parent.parent
-for site_source in (ROOT / "franka-control-center/src", ROOT / "franka_infra/src"):
-    if site_source.is_dir() and str(site_source) not in sys.path:
-        sys.path.insert(0, str(site_source))
+from station_config import robot as robot_config
+from station_config.robot import HOME_JOINTS, JOINT_TOLERANCE_RAD
 
 from franka_control.control import NativeArm
-from franka_control.reset import HOME_JOINTS, JOINT_TOLERANCE_RAD, reset_connected
+from franka_control.reset import reset_connected
 from franka_infra.control.safety import MAX_ABS_DELTA
 from roboapi import geometry
-from roboapi.calibration import load_profile
-from roboapi.config import load
 from roboapi.hardware.robotiq import RobotiqModbus, ratio_from_raw, raw_from_ratio
 
 
@@ -158,13 +150,13 @@ def desk_status(host):
 
 class Hardware:
     def __init__(self, config=None, workcell=None):
-        self.config_path = Path(config or os.environ.get("FRANKA_CONFIG", ROOT / "roboapi/config.yaml"))
-        self.workcell = workcell or os.environ.get("FRANKA_WORKCELL")
+        self.config_path = robot_config.config_path(config)
+        self.workcell = robot_config.workcell_path(workcell)
         self.owner = self.hand = self.adapter = None
         self.hand_moving = self.hand_commanded = False
 
     def __enter__(self):
-        self.cfg = load(self.config_path)
+        self.cfg = robot_config.load_config(self.config_path)
         self.owner = NativeArm(self.cfg.arm.host)
         return self
 
@@ -193,10 +185,7 @@ class Hardware:
         cfg = self.cfg
         if cfg.arm.type != "franka" or cfg.gripper.type != "modbus":
             raise ValueError("本机适配需要 Franka FCI 及 Robotiq Modbus 夹爪")
-        profile = load_profile(cfg.calibration.profile_file)
-        ids = [cfg.arm.type, cfg.arm.connection_id, cfg.calibration.tool_id, cfg.gripper.type,
-               cfg.gripper.connection_id, cfg.camera.type, cfg.camera.connection_id]
-        profile.validate(hashlib.sha256(json.dumps(ids).encode()).hexdigest())
+        profile = robot_config.load_task_profile(cfg)
         s = self.robot.state
         if not math.isclose(float(s.m_total), cfg.tool.mass_kg, abs_tol=0.05):
             raise RuntimeError("Desk 工具总质量与本工位标定配置不一致")
@@ -219,13 +208,7 @@ class Hardware:
         self.adapter = adapter
 
     def _bounds(self):
-        if self.workcell:
-            workcell = json.loads(Path(self.workcell).expanduser().read_text())
-            limits = np.asarray([workcell["flange_min_m"], workcell["flange_max_m"]], dtype=float)
-            if limits.shape != (2, 3) or not np.isfinite(limits).all() or np.any(limits[0] >= limits[1]):
-                raise ValueError("工位范围需要有效的三轴上下界")
-            return limits
-        return None
+        return robot_config.load_workcell_bounds(self.workcell) if self.workcell else None
 
     @staticmethod
     def _hand_status(hand):
