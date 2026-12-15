@@ -31,7 +31,7 @@ cd /home/franka/honghaoyang
 
 | 共享配置 | 入口 |
 | --- | --- |
-| 相机服务、腕相机内参、腕部手眼外参、前后相机出厂内参 | [camera.py](station_config/camera.py) · [腕相机标定与验证](docs/poke-fr3-calibration/README.md) |
+| 相机服务、腕相机内参、腕部手眼外参、前后相机出厂内参 | [camera.py](station_config/camera.py) · [手眼外参与离线粗标参考](station_config/README.md#腕部手眼外参) · [腕相机标定与验证](docs/poke-fr3-calibration/README.md) |
 | FR3 七轴 Home、复位容差、夹爪行程、RoboAPI 任务标定和工位范围 | [robot.py](station_config/robot.py) |
 
 | 平台 | 配置 | 适配代码 | 接口资料 |

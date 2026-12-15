@@ -3,6 +3,8 @@ from dataclasses import replace
 import json
 import math
 from pathlib import Path
+from typing import Literal
+import warnings
 
 from . import PROJECT_ROOT, WORKSPACE_ROOT
 from .projection import Axis7t
@@ -11,6 +13,7 @@ SERVICE_ADDRESS = ('127.0.0.1', 8766)
 CAMERA_ROLES = ('wrist', 'front', 'rear')
 CAMERA_ROOT = WORKSPACE_ROOT / 'camera'
 WRIST_HAND_EYE_FILE = PROJECT_ROOT / '.config' / 'wrist-hand-eye.json'
+WRIST_HAND_EYE_REFERENCE_FILE = PROJECT_ROOT / '.config' / 'wrist-hand-eye-reference.json'
 
 
 # DJI Osmo Action 6 + FOV Boost Lens, USB webcam, RS / ultra-wide.
@@ -60,18 +63,33 @@ def wrist_intrinsics(*, gripper_at: str, size_wh: tuple[int, int],
                    cx=(lens.cx + .5) * scale - .5, cy=(lens.cy + .5) * scale - .5)
 
 
-def wrist_extrinsics(*, gripper_at: str, rotate_180: bool = False, path=None):
+def wrist_extrinsics(*, gripper_at: str, rotate_180: bool = False,
+                     source: Literal['calibrated', 'reference'] = 'calibrated', path=None):
     """Return flange_T_camera in metres for the same view as wrist_intrinsics.
 
-    Loading is explicit so image-only policies can run before hand-eye calibration.
+    Explicitly select source='reference' for offline analysis of a rough fit.
+    The default never falls back to a reference, even with a path override.
     """
     side = _view_side(gripper_at, rotate_180)
-    source = WRIST_HAND_EYE_FILE if path is None else Path(path).expanduser()
-    if not source.is_file():
-        raise FileNotFoundError(f'尚未配置腕相机手眼外参，缺少 {source}')
-    saved = json.loads(source.read_text(encoding='utf-8'))
+    if source not in ('calibrated', 'reference'):
+        raise ValueError("Expected source='calibrated' or 'reference'")
+    reference = source == 'reference'
+    default = WRIST_HAND_EYE_REFERENCE_FILE if reference else WRIST_HAND_EYE_FILE
+    file = default if path is None else Path(path).expanduser()
+    if not file.is_file():
+        raise FileNotFoundError(f'缺少腕相机手眼外参文件 {file}')
+    saved = json.loads(file.read_text(encoding='utf-8'))
     if not isinstance(saved, dict) or saved.get('intrinsics_id') != WRIST_CALIBRATION_ID:
         raise ValueError('手眼外参与当前腕相机内参版本不匹配')
+    if reference:
+        if (saved.get('status') != 'rough' or saved.get('active') is not False
+                or saved.get('motion_qualified') is not False):
+            raise ValueError('粗标参考文件必须明确标记为未启用、未通过运动验收')
+    elif any(key in saved for key in ('status', 'active', 'motion_qualified')):
+        # Only legacy calibrations omit all three fields.
+        if (saved.get('status') != 'calibrated' or saved.get('active') is not True
+                or saved.get('motion_qualified') is not True):
+            raise ValueError('正式手眼外参需要完整的标定、启用和运动验收标记')
     if saved.get('gripper_at') not in ('top', 'bottom') or 'flange_T_camera_m' not in saved:
         raise ValueError('手眼标定需要 gripper_at 和 flange_T_camera_m')
 
@@ -80,6 +98,8 @@ def wrist_extrinsics(*, gripper_at: str, rotate_180: bool = False, path=None):
     if side != saved['gripper_at']:
         # Change input optical axes only. The camera centre in the flange is fixed.
         transform[:, :2] *= -1
+    if reference:
+        warnings.warn('腕相机手眼粗标仅供离线参考，请勿用于真机运动', RuntimeWarning, stacklevel=2)
     return transform
 
 

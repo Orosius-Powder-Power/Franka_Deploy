@@ -28,15 +28,29 @@ u_view, v_view = view.project(-0.4, 0.1, 1.0)
 
 `camera.wrist_extrinsics(gripper_at='top', rotate_180=True)` 使用与内参相同的原图方向和旋转选项，返回把相机坐标变到法兰坐标的 4 × 4 矩阵。等比缩放不改变相机坐标轴。求基座下的相机位姿时使用曝光时刻的 `base_T_flange @ flange_T_camera`。
 
-**当前尚无正式手眼标定。** 只有显式读取外参时才要求本机提供 `.config/wrist-hand-eye.json`，也可传入 `path` 指向实测文件。缺失时抛出 `FileNotFoundError`。请勿用相机对棋盘的单帧位姿或单位阵占位。
+正式标定和粗标参考各自使用独立的本机文件。两者均由所有模型共享，缺少所选文件时抛出 `FileNotFoundError`。传入 `path` 可以更换文件路径，仍会检查用途。请勿用相机对棋盘的单帧位姿或单位阵占位。
+
+| `source` | 本机文件（相对项目根目录） | 用途 |
+| --- | --- | --- |
+| `'calibrated'`（默认） | `.config/wrist-hand-eye.json` | 正式外参。不会自动读取粗标文件 |
+| `'reference'` | `.config/wrist-hand-eye-reference.json` | 仅供离线对照。读取会发出 `RuntimeWarning`，请勿用于真机运动 |
+
+例如，采集时 USB 原图里夹爪从下方伸入，离线分析未旋转的原图时可用以下代码。若程序对这张原图旋转了 180°，向内外参接口同时传入 `rotate_180=True`。
+
+```python
+from station_config import camera
+
+flange_T_camera = camera.wrist_extrinsics(gripper_at='bottom', source='reference')
+```
 
 | 文件字段 | 含义 |
 | --- | --- |
 | `intrinsics_id` | 必须与 `camera.WRIST_CALIBRATION_ID` 一致 |
 | `gripper_at` | 求解该矩阵时所用的相机坐标方向，取 `top` 或 `bottom` |
 | `flange_T_camera_m` | 四行四列的刚体变换，平移以米计。使用手眼求解器时先确认输入的末端位姿采用法兰系 |
+| `status`、`active`、`motion_qualified` | 粗标必须显式写入 `"rough"`、`false`、`false`。正式文件使用 `"calibrated"`、`true`、`true`。兼容三项均缺省的旧版正式文件，拒绝部分填写 |
 
-更换支架或相机相对法兰发生位移后重新复核手眼关系。加载器检查内参版本、坐标方向和刚体矩阵，无法检测支架是否松动。
+支架加固、重装或相机相对法兰发生位移后，旧粗标仅用于复盘旧数据。重新采集、求解并通过独立验证后另存正式文件，勿直接修改粗标标记。加载器检查内参版本、坐标方向和刚体矩阵，无法检测支架是否松动。
 
 ## 前后相机
 

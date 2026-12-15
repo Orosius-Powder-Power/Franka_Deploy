@@ -37,6 +37,57 @@ class StationCameraTest(unittest.TestCase):
         np.testing.assert_array_equal(bottom, rotated)
         np.testing.assert_array_equal(bottom @ [-.4, .1, 1, 1], top @ [.4, -.1, 1, 1])
 
+    def test_hand_eye_reference_requires_explicit_selection(self):
+        official = self.root / 'wrist-hand-eye.json'
+        ref = self.root / 'wrist-hand-eye-reference.json'
+        matrix = np.array([[0., 0, 1, .04], [1, 0, 0, -.11], [0, 1, 0, .02], [0, 0, 0, 1]])
+        record = dict(intrinsics_id=camera.WRIST_CALIBRATION_ID, gripper_at='bottom',
+                      flange_T_camera_m=matrix.tolist())
+        ref.write_text(json.dumps(dict(record, status='rough', active=False, motion_qualified=False)))
+        with patch.object(camera, 'WRIST_HAND_EYE_FILE', official), \
+                patch.object(camera, 'WRIST_HAND_EYE_REFERENCE_FILE', ref):
+            with self.assertRaises(FileNotFoundError):
+                camera.wrist_extrinsics(gripper_at='bottom')
+            with self.assertRaises(ValueError):
+                camera.wrist_extrinsics(gripper_at='bottom', path=ref)
+            with self.assertWarnsRegex(RuntimeWarning, '离线参考'):
+                native = camera.wrist_extrinsics(gripper_at='bottom', source='reference')
+                turned = camera.wrist_extrinsics(gripper_at='bottom', rotate_180=True, source='reference')
+                top = camera.wrist_extrinsics(gripper_at='top', source='reference')
+            np.testing.assert_array_equal(native, matrix)
+            np.testing.assert_array_equal(turned, matrix @ np.diag([-1, -1, 1, 1]))
+            np.testing.assert_array_equal(top, turned)
+            official.write_text(json.dumps(dict(record, status='calibrated', active=True,
+                                                 motion_qualified=True, flange_T_camera_m=np.eye(4).tolist())))
+            np.testing.assert_array_equal(camera.wrist_extrinsics(gripper_at='bottom'), np.eye(4))
+            with self.assertRaises(ValueError):
+                camera.wrist_extrinsics(gripper_at='bottom', path=official, source='reference')
+            ref.unlink()
+            with self.assertRaises(FileNotFoundError):
+                camera.wrist_extrinsics(gripper_at='bottom', source='reference')
+
+    def test_hand_eye_cannot_bypass_checks_with_a_custom_path(self):
+        path = self.root / 'custom.json'
+        record = dict(intrinsics_id=camera.WRIST_CALIBRATION_ID, gripper_at='bottom',
+                      flange_T_camera_m=np.eye(4).tolist())
+        for flags in [dict(status='rough'), dict(active=False), dict(motion_qualified=False),
+                      dict(status='calibrated', active=True), dict(motion_qualified=True),
+                      dict(status='rough', active=True, motion_qualified=False),
+                      dict(status='rough', active=False, motion_qualified=0)]:
+            path.write_text(json.dumps(dict(record, **flags)))
+            for source in ('calibrated', 'reference'):
+                with self.subTest(flags=flags, source=source), self.assertRaises(ValueError):
+                    camera.wrist_extrinsics(gripper_at='bottom', path=path, source=source)
+        rough = dict(record, status='rough', active=False, motion_qualified=False)
+        for change in [dict(intrinsics_id='stale'), dict(gripper_at='left'),
+                       dict(flange_T_camera_m=np.diag([-1, 1, 1, 1]).tolist())]:
+            path.write_text(json.dumps(dict(rough, **change)))
+            with self.assertRaises(ValueError):
+                camera.wrist_extrinsics(gripper_at='bottom', source='reference', path=path)
+        path.write_text(json.dumps(record))
+        with self.assertRaises(ValueError):
+            camera.wrist_extrinsics(gripper_at='bottom', source='automatic', path=path)
+
     def test_missing_stale_board_or_non_rigid_extrinsics_fail_explicitly(self):
         path = self.root / 'hand-eye.json'
         with self.assertRaises(FileNotFoundError):
